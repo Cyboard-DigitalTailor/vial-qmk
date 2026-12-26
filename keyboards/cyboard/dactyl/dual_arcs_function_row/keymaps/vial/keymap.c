@@ -114,7 +114,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * Each number is the global LED index of the key at that physical
  * position in LAYOUT_dual_arcs_fun; '--' means that key has no per-key LED.
  * Split halves: left half = LED indices 0-38, right half = LED indices 39-77 (rgb_matrix.split_count [39, 39]).
- * Use the index with rgb_matrix_set_color(index, r, g, b).
+ * Use the index with RGB_MATRIX_INDICATOR_SET_COLOR(index, r, g, b), as in the example
+ * below, so that each half only sets its own LEDs. A bare rgb_matrix_set_color() call
+ * with a left-half index also changes an unrelated LED on the right half.
  *
  *         31   25   19   13    7    2      41   46   52   58   64   70
  *         32   26   20   14    8    3      42   47   53   59   65   71
@@ -124,18 +126,22 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  *         30   24   18   12   34   35   36      75   74   73   51   57   63   69
  *         37   38      77   76
  *
- * Example - light one key (e.g. Caps Lock) red while the lock is on:
+ * Example - light one key (e.g. Caps Lock) red while the lock is on, and turn it off otherwise:
+ *
+ * 1. In this keymap's config.h (create it next to keymap.c if there is none), share the
+ *    lock state with the half that is not plugged in to USB:
+ *
+ *   #define SPLIT_LED_STATE_ENABLE
+ *
+ * 2. In keymap.c:
  *
  *   #define CAPS_LED_INDEX 5 // Replace with your key's LED index above
  *
- *   bool rgb_matrix_indicators_user(void) {
- *       rgb_matrix_set_color(
- *           CAPS_LED_INDEX,
- *           host_keyboard_led_state().caps_lock ? 255 : 0,
- *           0,
- *           0
- *       );
- *       return true;
+ *   bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
+ *       RGB_MATRIX_INDICATOR_SET_COLOR(CAPS_LED_INDEX, host_keyboard_led_state().caps_lock ? 255 : 0, 0, 0);
+ *       return false;
  *   }
+ *
+ * 3. Flash the new firmware to both halves.
  *
  * ===== END RGB LED index reference ===== */

@@ -114,7 +114,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * Each number is the global LED index of the key at that physical
  * position in LAYOUT_fun_full_bottom_row; '--' means that key has no per-key LED.
  * Split halves: left half = LED indices 0-126, right half = LED indices 127-253 (rgb_matrix.split_count [127, 127]).
- * Use the index with rgb_matrix_set_color(index, r, g, b).
+ * Use the index with RGB_MATRIX_INDICATOR_SET_COLOR(index, r, g, b), as in the example
+ * below, so that each half only sets its own LEDs. A bare rgb_matrix_set_color() call
+ * with a left-half index also changes an unrelated LED on the right half.
  *
  *         32   26   20   14    8    2     129  135  141  147  153  159
  *         33   27   21   15    9    3     130  136  142  148  154  160
@@ -124,18 +126,22 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  *         31   25   19   13    7   35   36   37     164  163  162  134  140  146  152  158
  *         38   39   40     167  166  165
  *
- * Example - light one key (e.g. Caps Lock) red while the lock is on:
+ * Example - light one key (e.g. Caps Lock) red while the lock is on, and turn it off otherwise:
+ *
+ * 1. In this keymap's config.h (create it next to keymap.c if there is none), share the
+ *    lock state with the half that is not plugged in to USB:
+ *
+ *   #define SPLIT_LED_STATE_ENABLE
+ *
+ * 2. In keymap.c:
  *
  *   #define CAPS_LED_INDEX 5 // Replace with your key's LED index above
  *
- *   bool rgb_matrix_indicators_user(void) {
- *       rgb_matrix_set_color(
- *           CAPS_LED_INDEX,
- *           host_keyboard_led_state().caps_lock ? 255 : 0,
- *           0,
- *           0
- *       );
- *       return true;
+ *   bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
+ *       RGB_MATRIX_INDICATOR_SET_COLOR(CAPS_LED_INDEX, host_keyboard_led_state().caps_lock ? 255 : 0, 0, 0);
+ *       return false;
  *   }
+ *
+ * 3. Flash the new firmware to both halves.
  *
  * ===== END RGB LED index reference ===== */
