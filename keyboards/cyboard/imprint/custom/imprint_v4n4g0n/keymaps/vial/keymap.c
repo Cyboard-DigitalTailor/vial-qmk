@@ -96,3 +96,41 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                                             _______, _______, _______,         _______, _______, _______
     )
 };
+
+/* ===== BEGIN RGB LED index reference (auto-generated) =====
+ *
+ * Per-key RGB LED indices for this board, generated from
+ * keyboards/cyboard/imprint/custom/imprint_v4n4g0n/info.json (rgb_matrix.layout).
+ * Each number is the global LED index of the key at that physical
+ * position in LAYOUT_v4n4g0n; '--' means that key has no per-key LED.
+ * Split halves: left half = LED indices 0-31, right half = LED indices 32-57 (58 LEDs in rgb_matrix.layout).
+ * Use the index with RGB_MATRIX_INDICATOR_SET_COLOR(index, r, g, b), as in the example
+ * below, so that each half only sets its own LEDs. A bare rgb_matrix_set_color() call
+ * with a left-half index also changes an unrelated LED on the right half.
+ *
+ *         24   20   16   11    6    2
+ *         25   21   17   12    7    3      34   37   41   45   48   51
+ *         22   18   13    8    4    0      32   35   38   42   46   49
+ *         23   19   14    9    5    1      33   36   39   43   47   50
+ *         15   10   26   27   28      54   53   52   40   44
+ *         29   30   31      57   56   55
+ *
+ * Example - light one key (e.g. Caps Lock) red while the lock is on, and turn it off otherwise:
+ *
+ * 1. In this keymap's config.h (create it next to keymap.c if there is none), share the
+ *    lock state with the half that is not plugged in to USB:
+ *
+ *   #define SPLIT_LED_STATE_ENABLE
+ *
+ * 2. In keymap.c:
+ *
+ *   #define CAPS_LED_INDEX 5 // Replace with your key's LED index above
+ *
+ *   bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
+ *       RGB_MATRIX_INDICATOR_SET_COLOR(CAPS_LED_INDEX, host_keyboard_led_state().caps_lock ? 255 : 0, 0, 0);
+ *       return false;
+ *   }
+ *
+ * 3. Flash the new firmware to both halves.
+ *
+ * ===== END RGB LED index reference ===== */
